@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FlexiSched — Tracking System for Daily Schedule and On-Screen Alerts</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Login / Sign Up Screen -->
+  <div id="loginOverlay" class="login-screen">
+    <div class="login-card">
+      <div class="login-top-bar">
+        <div class="brand-box login-brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title">FlexiSched <span class="brand-tag">DAILY</span></div>
+            <div class="brand-sub">SCHEDULE &amp; ALERTS</div>
+          </div>
+        </div>
+        <button id="loginThemeToggleBtn" type="button" class="icon-btn" title="Toggle dark mode" aria-label="Toggle dark mode"></button>
+      </div>
+
+      <h2 id="authHeading" class="login-heading">Welcome back</h2>
+      <p id="authSub" class="login-sub">Log in with your email or continue with Google or Facebook.</p>
+
+      <div class="auth-tabs" role="tablist">
+        <button id="tabLoginBtn" type="button" class="auth-tab active" role="tab" aria-selected="true">Log in</button>
+        <button id="tabSignupBtn" type="button" class="auth-tab" role="tab" aria-selected="false">Sign up</button>
+      </div>
+
+      <div id="authFeedback" class="auth-feedback hidden"></div>
+
+      <div id="savedUsersSection" class="saved-users-box hidden">
+        <span class="field-lbl">SAVED ACCOUNTS</span>
+        <div id="savedUsersChips" class="preset-chips"></div>
+      </div>
+
+      <form id="authForm" class="login-form">
+        <div id="signupNameGroup" class="hidden">
+          <div class="form-two-col">
+            <div class="form-field">
+              <label for="authFirstNameInput">First Name *</label>
+              <input id="authFirstNameInput" type="text" placeholder="e.g. Kakiee" />
+            </div>
+            <div class="form-field">
+              <label for="authLastNameInput">Last Name *</label>
+              <input id="authLastNameInput" type="text" placeholder="e.g. Santos" />
+            </div>
+          </div>
+          <div class="form-field">
+            <label for="authNicknameInput">Preferred Nickname <span class="opt-tag">(what the system calls you)</span></label>
+            <input id="authNicknameInput" type="text" placeholder="e.g. Kakiee (defaults to First Name)" />
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="authEmailInput">Email Address *</label>
+          <input id="authEmailInput" type="email" placeholder="you@example.com" required />
+        </div>
+
+        <div class="form-field">
+          <label for="authPasswordInput">Password *</label>
+          <input id="authPasswordInput" type="password" placeholder="Enter your password" required />
+        </div>
+
+        <button id="authSubmitBtn" type="submit" class="btn-indigo full-w login-submit-btn">Log in to FlexiSched →</button>
+      </form>
+
+      <div class="auth-divider"><span>OR CONTINUE WITH</span></div>
+
+      <div class="provider-grid two-col-providers">
+        <button type="button" class="provider-btn" data-provider="Google">
+          <span class="provider-badge google-badge">G</span>
+          <span>Google</span>
+        </button>
+        <button type="button" class="provider-btn" data-provider="Facebook">
+          <span class="provider-badge fb-badge">f</span>
+          <span>Facebook</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Application Shell -->
+  <div id="appShell" class="app-shell hidden">
+    <!-- Left Sidebar -->
+    <aside class="sidebar">
+      <div class="brand-box">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="15" y2="12"></line>
+            <line x1="3" y1="18" x2="18" y2="18"></line>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">FlexiSched <span class="brand-tag">DAILY</span></div>
+          <div class="brand-sub">SCHEDULE &amp; ALERTS</div>
+        </div>
+      </div>
+
+      <div class="nav-section-label">OVERVIEW</div>
+      <button class="nav-item active" data-page="overview">
+        <svg class="nav-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect></svg>
+        <span>Today's overview</span>
+      </button>
+      <button class="nav-item" data-page="all">
+        <svg class="nav-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>
+        <span>All schedules</span>
+      </button>
+
+      <div class="nav-section-label">CALENDAR VIEWS</div>
+      <button class="nav-item" data-page="daily">
+        <svg class="nav-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+        <span>Daily view</span>
+      </button>
+      <button class="nav-item" data-page="weekly">
+        <svg class="nav-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line><line x1="8" y1="14" x2="16" y2="14"></line></svg>
+        <span>Weekly view</span>
+      </button>
+      <button class="nav-item" data-page="monthly">
+        <svg class="nav-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4"></path><path d="M16 2v4"></path><rect width="18" height="18" x="3" y="4" rx="2"></rect><path d="M3 10h18"></path><path d="M8 14h.01"></path><path d="M12 14h.01"></path><path d="M16 14h.01"></path><path d="M8 18h.01"></path><path d="M12 18h.01"></path></svg>
+        <span>Monthly view</span>
+      </button>
+
+      <div class="nav-section-label">MANAGE</div>
+      <button class="nav-item" data-page="add">
+        <svg class="nav-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="16"></line><line x1="8" y1="12" x2="16" y2="12"></line></svg>
+        <span>Add schedule</span>
+      </button>
+      <button class="nav-item" data-page="rescheduler">
+        <svg class="nav-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+        <span>Emergency rescheduler</span>
+      </button>
+
+      <div class="sidebar-footer">
+        <button type="button" class="sidebar-quick-btn" onclick="openAddForm()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+          <span>Add schedule</span>
+        </button>
+
+        <div class="footer-tip-top">
+          <div id="sidebarStatusHeader" class="footer-status">
+            <span class="green-dot"></span>
+            <span id="sidebarStatusLabel">Quick tip</span>
+          </div>
+          <button id="nextSidebarTipBtn" type="button" class="footer-tip-next">Next tip</button>
+        </div>
+
+        <div id="sidebarTipText" class="footer-meta">
+          Click any date in Monthly view to jump straight to that day's timeline.
+        </div>
+
+        <div id="sidebarDaySummary" class="footer-day-summary">
+          0 open today · 0% done
+        </div>
+      </div>
+    </aside>
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebarBackdrop" class="sidebar-backdrop hidden" aria-hidden="true"></div>
+
+    <!-- Main Right Column -->
+    <div class="main-col">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="mobileMenuBtn" type="button" class="icon-btn mobile-menu-btn" title="Toggle navigation menu" aria-label="Toggle navigation menu" aria-expanded="false">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+          <h1 id="pageHeaderTitle" class="topbar-title">Today's overview</h1>
+          <span id="topbarDate" class="topbar-date">Tue, Dec 1, 2026</span>
+        </div>
+        <div class="topbar-right">
+          <div class="search-wrap">
+            <svg class="search-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            <input id="globalSearch" type="text" class="top-search" placeholder="Search schedules..." />
+          </div>
+
+          <button id="themeToggleBtn" type="button" class="icon-btn" title="Toggle dark mode" aria-label="Toggle dark mode"></button>
+
+          <button id="bellBtn" type="button" class="icon-btn" title="Check alerts" aria-label="Check alerts">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+            <span id="bellCount" class="bell-dot hidden"></span>
+          </button>
+
+          <button id="guideBtn" type="button" class="icon-btn" title="Quick guide tutorial" aria-label="Quick guide tutorial">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+          </button>
+
+          <button id="topNewBtn" type="button" class="btn-indigo nowrap-btn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            <span>New schedule</span>
+          </button>
+
+          <div class="profile-menu-wrap">
+            <button id="profileBadgeBtn" type="button" class="avatar-pill" title="Account profile &amp; quick actions" aria-expanded="false">ST</button>
+            <div id="profilePopover" class="profile-popover hidden" role="dialog" aria-label="Account profile menu">
+              <div class="popover-header">
+                <div id="popoverInitials" class="popover-avatar">ST</div>
+                <div class="popover-identity">
+                  <div id="popoverStudentName" class="popover-name">Student User</div>
+                  <div id="popoverStudentEmail" class="popover-sub">student@flexisched.app</div>
+                </div>
+              </div>
+
+              <div class="popover-stats">
+                <div class="pop-stat">
+                  <strong id="popTotalSched">0</strong>
+                  <span>Total</span>
+                </div>
+                <div class="pop-stat">
+                  <strong id="popTodayDone">0</strong>
+                  <span>Done today</span>
+                </div>
+                <div class="pop-stat">
+                  <strong id="popConflicts">0</strong>
+                  <span>Conflicts</span>
+                </div>
+              </div>
+
+              <div class="popover-form">
+                <div class="form-two-col compact-two-col">
+                  <div>
+                    <label class="field-lbl" for="profFirstNameInput">FIRST NAME</label>
+                    <input id="profFirstNameInput" type="text" placeholder="First name" />
+                  </div>
+                  <div>
+                    <label class="field-lbl" for="profLastNameInput">LAST NAME</label>
+                    <input id="profLastNameInput" type="text" placeholder="Last name" />
+                  </div>
+                </div>
+                <label class="field-lbl mt-8" for="profNicknameInput">PREFERRED NICKNAME</label>
+                <input id="profNicknameInput" type="text" placeholder="What should we call you?" />
+                <button id="saveProfileBtn" type="button" class="btn-indigo-sm mt-8 full-w">Save profile</button>
+              </div>
+
+              <div class="popover-actions">
+                <button type="button" class="popover-link" onclick="closeProfileMenu(); openGuideModal();">Quick guide tutorial</button>
+                <button type="button" class="popover-link" onclick="closeProfileMenu(); navigateTo('daily');">Open today's daily view</button>
+                <button type="button" class="popover-link" onclick="closeProfileMenu(); navigateTo('rescheduler');">Emergency rescheduler</button>
+                <button id="restoreAlertsBtn" type="button" class="popover-link">Restore dismissed alerts</button>
+                <button id="signOutBtn" type="button" class="popover-link sign-out-link">Sign out / Switch account</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div id="alertToastArea" class="toast-area"></div>
+      <div id="globalMessage" class="msg-banner hidden"></div>
+
+      <main class="content-area">
+        <!-- 1. TODAY'S OVERVIEW -->
+        <section id="page-overview" class="page-view">
+          <div class="hero-card">
+            <div>
+              <div class="hero-kicker">TODAY'S OVERVIEW</div>
+              <h2 id="greetingTitle" class="hero-heading">Good afternoon — here is your day.</h2>
+              <p id="greetingSub" class="hero-sub"></p>
+              <div class="hero-metrics">
+                <div><span class="metric-label">Planned</span><strong id="heroPlanned">0 schedule(s)</strong></div>
+                <div><span class="metric-label">Current time</span><strong id="heroClock">--:--</strong></div>
+                <div><span class="metric-label">Conflicts</span><strong id="heroConflicts">0</strong></div>
+              </div>
+            </div>
+            <div class="progress-ring-card">
+              <div id="progressPercent" class="progress-value">0%</div>
+              <div>
+                <div class="progress-title">Day progress</div>
+                <div id="progressFraction" class="progress-sub">0 of 0 done</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span id="kpiPlanned" class="kpi-num">0</span>
+                <span class="kpi-badge indigo" aria-hidden="true">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                </span>
+              </div>
+              <div class="kpi-label">Planned today</div>
+              <div id="kpiPlannedSub" class="kpi-sub">0% completed</div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span id="kpiOpen" class="kpi-num">0</span>
+                <span class="kpi-badge amber" aria-hidden="true">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                </span>
+              </div>
+              <div class="kpi-label">Open items</div>
+              <div class="kpi-sub">Still need your attention</div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span id="kpiDone" class="kpi-num">0</span>
+                <span class="kpi-badge green" aria-hidden="true">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                </span>
+              </div>
+              <div class="kpi-label">Completed</div>
+              <div class="kpi-sub">Nice work staying on track</div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span id="kpiOverdue" class="kpi-num">0</span>
+                <span class="kpi-badge rose" aria-hidden="true">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                </span>
+              </div>
+              <div class="kpi-label">Overdue</div>
+              <div id="kpiOverdueSub" class="kpi-sub">0 overlap(s) today</div>
+            </div>
+          </div>
+
+          <div id="overviewOverlapBanner" class="overlap-banner hidden"></div>
+
+          <div class="overview-split">
+            <div class="panel-card">
+              <div class="panel-head">
+                <h3 class="icon-heading">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
+                  <span>Today's timeline</span>
+                </h3>
+                <div class="panel-head-right">
+                  <span id="overviewTimelineCount" class="muted-sm">0 item(s)</span>
+                  <button type="button" class="btn-outline-sm nowrap-btn" onclick="navigateTo('daily')">Day view &gt;</button>
+                </div>
+              </div>
+              <div id="overviewTimelineList" class="timeline-list"></div>
+            </div>
+
+            <div class="side-stack">
+              <div class="panel-card">
+                <div class="empty-today-box">
+                  <div class="empty-mug" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1"></path><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"></path><line x1="6" y1="1" x2="6" y2="4"></line><line x1="10" y1="1" x2="10" y2="4"></line><line x1="14" y1="1" x2="14" y2="4"></line></svg>
+                  </div>
+                  <div class="empty-title">Nothing else scheduled today</div>
+                  <div class="muted-sm">Use the free time well — or plan ahead for tomorrow.</div>
+                </div>
+              </div>
+
+              <div class="panel-card">
+                <div class="panel-head">
+                  <h3 class="icon-heading">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                    <span>Next 7 days</span>
+                  </h3>
+                  <button type="button" class="link-btn nowrap-btn" onclick="navigateTo('weekly')">Week view</button>
+                </div>
+                <div id="next7List" class="next7-list"></div>
+              </div>
+
+              <div class="panel-card">
+                <div class="emergency-callout-title icon-heading">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                  <span>Sudden change?</span>
+                </div>
+                <p class="muted-sm">Suspended class or a room transfer? Shift the affected block in one go.</p>
+                <button type="button" class="btn-outline-sm mt-8" onclick="navigateTo('rescheduler')">Open emergency rescheduler</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. ALL SCHEDULES -->
+        <section id="page-all" class="page-view hidden">
+          <div class="page-top-row">
+            <div>
+              <div class="eyebrow">MANAGE SCHEDULES</div>
+              <h2 class="page-title">All schedules</h2>
+              <p class="page-sub">Search, filter, sort, edit, or remove any class, task, exam, personal block, or emergency entry.</p>
+            </div>
+            <div class="row-gap">
+              <button type="button" class="btn-outline-sm nowrap-btn" onclick="navigateTo('rescheduler')">Emergency rescheduler</button>
+              <button type="button" class="btn-indigo nowrap-btn" onclick="openAddForm()">+ Add schedule</button>
+            </div>
+          </div>
+
+          <div class="panel-card filter-bar">
+            <div class="filter-grid">
+              <div>
+                <label class="field-lbl">SEARCH</label>
+                <input id="filterSearch" type="text" placeholder="Title, location, notes..." />
+              </div>
+              <div>
+                <label class="field-lbl">CATEGORY</label>
+                <select id="filterCategory">
+                  <option value="ALL">All categories</option>
+                  <option value="Class">Class</option>
+                  <option value="Academic Task">Academic Task</option>
+                  <option value="Exam">Exam</option>
+                  <option value="Personal">Personal</option>
+                  <option value="Emergency">Emergency</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-lbl">STATUS</label>
+                <select id="filterStatus">
+                  <option value="ALL">All statuses</option>
+                  <option value="Pending">Pending</option>
+                  <option value="In Progress">In Progress</option>
+                  <option value="Completed">Completed</option>
+                  <option value="Cancelled">Cancelled</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-lbl">FROM DATE</label>
+                <input id="filterFromDate" type="date" />
+              </div>
+              <div>
+                <label class="field-lbl">TO DATE</label>
+                <input id="filterToDate" type="date" />
+              </div>
+              <div>
+                <label class="field-lbl">SORT BY</label>
+                <select id="filterSortBy">
+                  <option value="date">Date</option>
+                  <option value="priority">Priority</option>
+                  <option value="title">Title</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-lbl">ORDER</label>
+                <select id="filterOrder">
+                  <option value="asc">Ascending</option>
+                  <option value="desc">Descending</option>
+                </select>
+              </div>
+            </div>
+            <div class="filter-actions">
+              <button id="applyFilterBtn" type="button" class="btn-indigo-sm nowrap-btn">Apply</button>
+              <button id="clearFilterBtn" type="button" class="btn-outline-sm nowrap-btn">Clear</button>
+              <span class="muted-xs">The list filters instantly as you type. Press Apply to search every stored schedule.</span>
+            </div>
+          </div>
+
+          <div class="table-meta-row">
+            <span id="showingCountText" class="muted-sm">Showing 0 schedule(s)</span>
+            <div class="row-gap">
+              <button type="button" class="btn-outline-sm nowrap-btn" onclick="navigateTo('monthly')">Monthly view</button>
+              <button id="jumpTodayBtn" type="button" class="btn-outline-sm nowrap-btn">Today</button>
+            </div>
+          </div>
+
+          <div class="panel-card table-wrap">
+            <table class="sched-table">
+              <thead>
+                <tr>
+                  <th>DATE</th>
+                  <th>TIME</th>
+                  <th>ACTIVITY</th>
+                  <th>CATEGORY</th>
+                  <th>PRIORITY</th>
+                  <th>STATUS</th>
+                  <th class="text-right">ACTIONS</th>
+                </tr>
+              </thead>
+              <tbody id="allSchedulesTbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 3. DAILY VIEW -->
+        <section id="page-daily" class="page-view hidden">
+          <div class="page-top-row">
+            <div>
+              <div class="eyebrow">DAILY VIEW</div>
+              <h2 id="dailyHeading" class="page-title">Tue, Dec 1, 2026</h2>
+              <p class="page-sub">Every class, deadline and personal block for this day, ordered by start time.</p>
+              <div id="dailySummaryLine" class="muted-xs mt-4"></div>
+            </div>
+            <div class="row-gap">
+              <button type="button" class="btn-outline-sm nowrap-btn" onclick="navigateTo('weekly')">Week</button>
+              <button type="button" class="btn-outline-sm nowrap-btn" onclick="navigateTo('rescheduler')">Reschedule day</button>
+              <button type="button" class="btn-indigo nowrap-btn" onclick="openAddForm()">+ Add schedule</button>
+            </div>
+          </div>
+
+          <div class="date-strip panel-card">
+            <div class="row-gap">
+              <button id="prevDayBtn" type="button" class="btn-outline-sm">&lt;</button>
+              <div class="center-date-label">
+                <strong id="dailyStripDate">Tue, Dec 1, 2026</strong>
+                <div id="dailyStripWeekday" class="tiny-caps">TUESDAY</div>
+              </div>
+              <button id="nextDayBtn" type="button" class="btn-outline-sm">&gt;</button>
+              <button id="dailyTodayBtn" type="button" class="btn-outline-sm nowrap-btn">Today</button>
+            </div>
+            <div class="row-gap">
+              <input id="dailyJumpDate" type="date" />
+              <button id="dailyGoBtn" type="button" class="btn-indigo-sm nowrap-btn">Go</button>
+            </div>
+          </div>
+
+          <div id="dailyOverlapBanner" class="overlap-banner hidden"></div>
+
+          <div class="panel-card">
+            <div class="panel-head">
+              <h3>Day timeline</h3>
+              <span id="dailyEntriesCount" class="muted-sm">0 entries</span>
+            </div>
+            <div id="dailyTimelineList" class="timeline-list"></div>
+          </div>
+        </section>
+
+        <!-- 4. WEEKLY VIEW -->
+        <section id="page-weekly" class="page-view hidden">
+          <div class="page-top-row">
+            <div>
+              <div class="eyebrow">WEEKLY VIEW</div>
+              <h2 id="weeklyHeading" class="page-title">Nov 30 – Sun, Dec 6, 2026</h2>
+              <p class="page-sub">See how your week fits together and spot heavy days before they become stressful.</p>
+              <div id="weeklySummaryLine" class="muted-xs mt-4"></div>
+            </div>
+            <div class="row-gap">
+              <button type="button" class="btn-outline-sm nowrap-btn" onclick="navigateTo('monthly')">Month</button>
+              <button type="button" class="btn-indigo nowrap-btn" onclick="openAddForm()">+ Add schedule</button>
+            </div>
+          </div>
+
+          <div class="date-strip panel-card">
+            <div class="row-gap">
+              <button id="prevWeekBtn" type="button" class="btn-outline-sm">&lt;</button>
+              <div class="center-date-label">
+                <strong id="weeklyStripRange">Nov 30 – Sun, Dec 6, 2026</strong>
+                <div class="muted-xs">Monday to Sunday</div>
+              </div>
+              <button id="nextWeekBtn" type="button" class="btn-outline-sm">&gt;</button>
+              <button id="thisWeekBtn" type="button" class="btn-outline-sm nowrap-btn">This week</button>
+            </div>
+            <div class="row-gap">
+              <input id="weeklyJumpDate" type="date" />
+              <button id="weeklyGoBtn" type="button" class="btn-indigo-sm nowrap-btn">Go</button>
+            </div>
+          </div>
+
+          <div id="weeklyOverlapBanner" class="overlap-banner hidden"></div>
+
+          <div id="weekColumnsGrid" class="week-grid"></div>
+
+          <div class="legend-row">
+            <span><i class="dot-indigo"></i> Class</span>
+            <span><i class="dot-emerald"></i> Academic Task</span>
+            <span><i class="dot-rose"></i> Exam</span>
+            <span><i class="dot-amber"></i> Personal</span>
+            <span><i class="dot-red"></i> Emergency</span>
+          </div>
+        </section>
+
+        <!-- 5. MONTHLY VIEW -->
+        <section id="page-monthly" class="page-view hidden">
+          <div class="page-top-row">
+            <div>
+              <div class="eyebrow">MONTHLY VIEW</div>
+              <h2 id="monthlyHeading" class="page-title">December 2026</h2>
+              <p class="page-sub">Your whole month at a glance — ideal for planning exam weeks and busy stretches.</p>
+              <div id="monthlySummaryLine" class="muted-xs mt-4"></div>
+            </div>
+            <div class="row-gap">
+              <button type="button" class="btn-outline-sm nowrap-btn" onclick="navigateTo('weekly')">Week</button>
+              <button type="button" class="btn-indigo nowrap-btn" onclick="openAddForm()">+ Add schedule</button>
+            </div>
+          </div>
+
+          <div class="date-strip panel-card">
+            <div class="row-gap">
+              <button id="prevMonthBtn" type="button" class="btn-outline-sm">&lt;</button>
+              <div class="center-date-label">
+                <strong id="monthlyStripLabel">December 2026</strong>
+                <div class="muted-xs">Monthly calendar</div>
+              </div>
+              <button id="nextMonthBtn" type="button" class="btn-outline-sm">&gt;</button>
+              <button id="thisMonthBtn" type="button" class="btn-outline-sm nowrap-btn">This month</button>
+            </div>
+            <div class="row-gap">
+              <input id="monthlyJumpPicker" type="month" />
+              <button id="monthlyGoBtn" type="button" class="btn-indigo-sm nowrap-btn">Go</button>
+            </div>
+          </div>
+
+          <div class="panel-card month-card">
+            <div class="month-weekdays">
+              <div>MONDAY</div><div>TUESDAY</div><div>WEDNESDAY</div><div>THURSDAY</div>
+              <div>FRIDAY</div><div>SATURDAY</div><div>SUNDAY</div>
+            </div>
+            <div id="monthCellsGrid" class="month-grid"></div>
+          </div>
+
+          <div class="legend-between">
+            <div class="legend-row">
+              <span><i class="dot-indigo"></i> Class</span>
+              <span><i class="dot-emerald"></i> Academic Task</span>
+              <span><i class="dot-rose"></i> Exam</span>
+              <span><i class="dot-amber"></i> Personal</span>
+              <span><i class="dot-red"></i> Emergency</span>
+            </div>
+            <span class="muted-xs">Click a date to open its daily view.</span>
+          </div>
+        </section>
+
+        <!-- 6. ADD / EDIT SCHEDULE -->
+        <section id="page-add" class="page-view hidden">
+          <div class="page-top-row">
+            <div>
+              <div class="eyebrow">NEW ENTRY</div>
+              <h2 id="formPageTitle" class="page-title">Add a schedule</h2>
+              <p class="page-sub">Fill in the details below. FlexiSched checks for time overlaps as you type and alerts you automatically before each activity starts.</p>
+            </div>
+            <div class="row-gap">
+              <button type="button" class="btn-outline-sm nowrap-btn" onclick="navigateTo('all')">&lt;- Back to list</button>
+              <button type="button" class="btn-outline-sm nowrap-btn" onclick="navigateTo('daily')">Daily view</button>
+            </div>
+          </div>
+
+          <div class="form-split">
+            <form id="schedForm" class="panel-card form-main">
+              <input type="hidden" id="editId" />
+              <div class="form-section-head">Schedule details</div>
+              <p class="muted-xs mb-12">Fields marked with * are required.</p>
+
+              <div class="form-field">
+                <label for="fTitle">Title *</label>
+                <input id="fTitle" type="text" placeholder="e.g. Data Structures Lecture" required />
+              </div>
+
+              <div class="form-two-col">
+                <div class="form-field">
+                  <label for="fCategory">Category *</label>
+                  <select id="fCategory">
+                    <option value="Class">Class</option>
+                    <option value="Academic Task">Academic Task</option>
+                    <option value="Exam">Exam</option>
+                    <option value="Personal">Personal</option>
+                    <option value="Emergency">Emergency</option>
+                  </select>
+                  <span class="hint-sm">The category decides the alert lead time and priority rules.</span>
+                </div>
+                <div class="form-field">
+                  <label for="fDate">Date *</label>
+                  <input id="fDate" type="date" required />
+                </div>
+              </div>
+
+              <div class="form-two-col">
+                <div class="form-field">
+                  <label for="fStart">Start time *</label>
+                  <input id="fStart" type="time" value="08:00" required />
+                </div>
+                <div class="form-field">
+                  <label for="fEnd">End time *</label>
+                  <input id="fEnd" type="time" value="09:00" required />
+                </div>
+              </div>
+
+              <div class="form-two-col">
+                <div class="form-field">
+                  <label for="fPriority">Priority *</label>
+                  <select id="fPriority">
+                    <option value="Low">Low</option>
+                    <option value="Medium" selected>Medium</option>
+                    <option value="High">High</option>
+                    <option value="Critical">Critical</option>
+                  </select>
+                </div>
+                <div class="form-field">
+                  <label for="fStatus">Status *</label>
+                  <select id="fStatus">
+                    <option value="Pending" selected>Pending</option>
+                    <option value="In Progress">In Progress</option>
+                    <option value="Completed">Completed</option>
+                    <option value="Cancelled">Cancelled</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-field">
+                <label for="fLocation">Location (optional)</label>
+                <input id="fLocation" type="text" placeholder="e.g. Room 302, Main Library, Online" />
+              </div>
+
+              <div class="form-field">
+                <label for="fNotes">Notes (optional)</label>
+                <textarea id="fNotes" rows="3" placeholder="Bring calculator, submit chapter 3 reflection..."></textarea>
+                <span class="hint-sm">Notes are searchable from the Manage schedules page.</span>
+              </div>
+
+              <div id="liveOverlapBox" class="live-check-ok">No overlap found for this time slot.</div>
+
+              <div class="form-footer-bar">
+                <span class="muted-xs">Overlaps are blocked so your day stays realistic.</span>
+                <div class="row-gap">
+                  <button id="cancelFormBtn" type="button" class="btn-outline-sm nowrap-btn">Cancel</button>
+                  <button id="saveScheduleBtn" type="submit" class="btn-indigo nowrap-btn">Create schedule</button>
+                </div>
+              </div>
+            </form>
+
+            <div class="side-stack">
+              <div class="panel-card">
+                <h3>How alerts work</h3>
+                <ul class="info-list">
+                  <li><span>Class</span><strong>15 min before</strong></li>
+                  <li><span>Academic task</span><strong>60 min before</strong></li>
+                  <li><span>Exam</span><strong>120 min before</strong></li>
+                  <li><span>Personal</span><strong>10 min before</strong></li>
+                  <li><span>Emergency</span><strong>At start time</strong></li>
+                </ul>
+                <p class="muted-xs mt-8">Alerts escalate as the start time approaches and become overdue if you do not complete the activity.</p>
+              </div>
+
+              <div class="panel-card">
+                <h3>Good to know</h3>
+                <ul class="bullet-notes">
+                  <li>Two entries conflict only when their times actually overlap on the same date.</li>
+                  <li>Cancelled schedules are ignored by the conflict checker.</li>
+                  <li>Use the emergency rescheduler when a whole day shifts at once.</li>
+                </ul>
+                <button type="button" class="btn-outline-block mt-10" onclick="navigateTo('rescheduler')">Open emergency rescheduler</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 7. EMERGENCY RESCHEDULER -->
+        <section id="page-rescheduler" class="page-view hidden">
+          <div class="page-top-row">
+            <div>
+              <h2 class="page-title">Emergency rescheduler</h2>
+              <span id="reschedDateSub" class="topbar-date">Tue, Dec 1, 2026</span>
+            </div>
+          </div>
+
+          <div class="emergency-hero">
+            <div class="em-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+            </div>
+            <div>
+              <h3>Emergency rescheduler</h3>
+              <p>Class suspended? Room suddenly unavailable? Pick the affected day and time window, shift everything in one step, preview the result, and only then apply the change.</p>
+            </div>
+          </div>
+
+          <div class="stepper-bar">
+            <div class="step-pill active"><span>1</span> Choose the day &amp; window</div>
+            <div class="step-pill"><span>2</span> Preview the shift</div>
+            <div class="step-pill"><span>3</span> Apply the change</div>
+          </div>
+
+          <div class="form-split">
+            <form id="reschedForm" class="panel-card form-main">
+              <h3>Reschedule plan</h3>
+              <p class="muted-xs mb-12">Only open schedules whose start time falls inside the window are moved.</p>
+
+              <div class="form-field">
+                <label for="rDate">Affected date *</label>
+                <input id="rDate" type="date" required />
+              </div>
+
+              <div class="form-two-col">
+                <div class="form-field">
+                  <label for="rWinStart">Window starts *</label>
+                  <input id="rWinStart" type="time" value="00:00" required />
+                </div>
+                <div class="form-field">
+                  <label for="rWinEnd">Window ends *</label>
+                  <input id="rWinEnd" type="time" value="23:59" required />
+                </div>
+              </div>
+
+              <div class="form-two-col">
+                <div class="form-field">
+                  <label for="rShift">Shift by (minutes) *</label>
+                  <input id="rShift" type="number" min="5" step="5" value="30" required />
+                  <div class="preset-chips mt-6">
+                    <button type="button" class="chip-btn" data-mins="15">+15m</button>
+                    <button type="button" class="chip-btn" data-mins="30">+30m</button>
+                    <button type="button" class="chip-btn" data-mins="60">+1h</button>
+                    <button type="button" class="chip-btn" data-mins="120">+2h</button>
+                  </div>
+                </div>
+
+                <div class="form-field">
+                  <label>Direction *</label>
+                  <div class="dir-toggle">
+                    <button type="button" id="dirLaterBtn" class="dir-btn active" data-dir="later">→ Later</button>
+                    <button type="button" id="dirEarlierBtn" class="dir-btn" data-dir="earlier">← Earlier</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-field">
+                <label for="rReason">Reason *</label>
+                <input id="rReason" type="text" placeholder="e.g. Class suspension due to typhoon" required />
+              </div>
+
+              <label class="checkbox-row">
+                <input id="rOverride" type="checkbox" />
+                <span>Emergency override: apply even if the shift creates overlaps</span>
+              </label>
+
+              <div class="form-footer-bar mt-14">
+                <button type="button" class="btn-outline-sm nowrap-btn" onclick="navigateTo('daily')">Cancel</button>
+                <button type="submit" class="btn-indigo nowrap-btn">Preview &amp; apply shift</button>
+              </div>
+            </form>
+
+            <div class="side-stack">
+              <div class="panel-card">
+                <h3>Schedules on this day</h3>
+                <div id="reschedDayList" class="mini-day-list"></div>
+                <p class="muted-xs mt-8">Highlighted rows fall inside the selected window and will be moved.</p>
+              </div>
+
+              <div class="panel-card">
+                <h3>Using the rescheduler</h3>
+                <ol class="steps-list">
+                  <li>Pick the date that changed and the time window to shift.</li>
+                  <li>Preview first — nothing is saved until you apply.</li>
+                  <li>Overlaps are blocked unless you enable the emergency override.</li>
+                </ol>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="app-footer">
+        <span>FlexiSched · Tracking System for Daily Schedule and On-Screen Alerts</span>
+        <span>© 2026 · FlexiSched</span>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Quick Guide Tutorial Modal -->
+  <div id="guideModal" class="guide-modal hidden" role="dialog" aria-modal="true" aria-labelledby="guideModalTitle">
+    <div class="guide-card">
+      <div class="guide-head">
+        <div>
+          <div class="eyebrow">QUICK TUTORIAL</div>
+          <h2 id="guideModalTitle" class="guide-title">Getting started with FlexiSched</h2>
+        </div>
+        <button id="closeGuideBtn" type="button" class="icon-btn" title="Close guide" aria-label="Close guide">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+
+      <div id="guideDots" class="guide-step-tabs"></div>
+
+      <div id="guideStepContent" class="guide-body"></div>
+
+      <div class="guide-footer">
+        <button id="guidePrevBtn" type="button" class="btn-outline-sm nowrap-btn">Previous</button>
+        <div class="row-gap">
+          <button id="guideActionBtn" type="button" class="btn-outline-sm nowrap-btn hidden"></button>
+          <button id="guideNextBtn" type="button" class="btn-indigo-sm nowrap-btn">Next</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
